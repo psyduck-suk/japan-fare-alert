@@ -36,7 +36,7 @@ export async function scan({ state, config:c, api, notify, remaining = null, now
   let left = Math.min(fresh.length ? Math.min(FILL_MAX, Math.max(c.dailySearches, fresh.length + 12)) : c.dailySearches, quota);
   state.left = quota;
   if (left <= 0) { state.lastError = '이번 달 조회 한도를 다 써서 다음 달에 다시 시작해요.'; save(); return []; }
-  const call = p => { left--; state.left--; state.usage.count++; return api({ gl:'kr', hl:'en', currency:'KRW', type:1, stops:1, ...p }, c.apiKey); };
+  const call = p => { left--; state.left--; state.usage.count++; return api({ gl:'kr', hl:'en', currency:'KRW', type:1, stops:1, ...(c.excludeAirlines?.length ? { exclude_airlines:c.excludeAirlines.join(',') } : {}), ...p }, c.apiKey); };
   const alerts = [];
   try {
     // 1) 가장 오래전에 본 노선부터. 재확인에 3회(가는 편, 오는 편, 판매처)를 남긴다

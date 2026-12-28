@@ -16,6 +16,7 @@ export const ROUTES = [
 
 export const DEFAULTS = {
   apiKey:'', targetPrice:200000, targetFUK:260000, targetKIX:260000, targetHND:300000, discountPct:25, bagFee:60000,
+  excludeAirlines:[],                 // 타지 않을 항공사 코드 (예: MM = 피치항공)
   days:[4,5,6],                       // 출발 요일: 목 금 토
   depFrom:7, depTo:13, arrFrom:9, arrTo:16,
   dailySearches:6, monthlyLimit:240, ntfyTopic:''
@@ -52,6 +53,7 @@ export function pickFlight(res, c, out) {
     if (mins(dep) < c.depFrom * 60 || mins(dep) > c.depTo * 60) continue;
     if (mins(arr) < c.arrFrom * 60 || mins(arr) > c.arrTo * 60) continue;
     const code = String(f.flight_number || '').split(' ')[0];
+    if (c.excludeAirlines?.includes(code)) continue;
     const ext = (o.extensions || []).join(' ').toLowerCase();
     const extra = /bag/.test(ext) && /(fee|not included)/.test(ext);
     const included = FULL_SERVICE.has(code) && !extra;
