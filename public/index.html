@@ -54,7 +54,7 @@ const bag=x=>(x.flight?'항공사 공식가, ':'')+(x.flight?.bagIncluded?'수�
 const off=x=>x.pct>=5?`비슷한 시기보다 ${x.pct}% 저렴`:'';
 function seg(el,opts,cur,set){el.innerHTML=opts.map(([v,t])=>`<button aria-pressed="${v===cur}" data-v="${v}">${t}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b){set(b.dataset.v);lim=30;draw()}}}
 function draw(){const c=V.config;
- $('cond').textContent=`${c.days.map(d=>P[d]).join(', ')} · ${c.depFrom}~${c.depTo}시 출발, ${c.arrFrom}~${c.arrTo}시 도착 · 직항`;
+ $('cond').textContent=`${c.days.map(d=>P[d]).join(', ')} · ${c.depFrom}~${c.depTo}시 출발, ${c.arrFrom}~${c.arrTo}시 도착 · 직항${V.excluded?.length?` · ${V.excluded.join(', ')} 제외`:''}`;
  $('demo').hidden=!V.demo;$('goal').textContent=c.discountPct?'':`수하물 포함 ${won(c.targetPrice)} 이하면 알림`;$('err').hidden=!V.error;$('err').textContent=V.error;
  seg($('fsize'),[['all','일본 전체'],['big','대도시'],['small','소도시']],size,v=>size=v);seg($('fday'),[[0,'모든 일정'],...c.days.map(d=>[d,P[d]])],day,v=>day=+v);
  seg($('fview'),[['city','도시별 최저가'],['date','날짜별 전체']],view,v=>view=v);const seen=new Set(),A=V.list.filter(x=>(size==='all'||x.big===(size==='big'))&&(!day||dw(x.out)===day)),L=view==='city'?A.filter(x=>!seen.has(x.key)&&seen.add(x.key)):A,b=A.find(x=>x.flight)||A[0];
