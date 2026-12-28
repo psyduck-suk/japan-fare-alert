@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>일본 3박 4일 특가</title>
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#13233a;--sub:#566579;--line:#d5dee6;--blue:#1b4fc4;--hot:#c8321f;--tint:#e4ecfb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+main{max-width:920px;margin:auto;padding:28px 20px 64px}button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}[hidden]{display:none!important}
+header{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}h1{font-size:28px;line-height:1.25;margin:0;letter-spacing:-.02em}
+.sub{color:var(--sub);margin:6px 0 0;font-size:15px}.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:9px 14px;white-space:nowrap;min-height:44px}
+.btn.main{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}.btn:disabled{opacity:.55;cursor:default}
+.note{margin:20px 0 0;padding:14px 16px;border-radius:8px;background:#fff3d6;display:flex;gap:12px;align-items:center;justify-content:space-between}.note.err{background:#fbe3df}
+.best{display:grid;grid-template-columns:1fr 250px;background:var(--card);border-radius:14px;margin:20px 0 28px;overflow:hidden}
+.best>div{padding:24px}.best .stub{border-left:2px dashed var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.best h2{font-size:34px;line-height:1.2;margin:4px 0 14px;letter-spacing:-.02em}.price{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.best .price{font-size:32px;color:var(--hot);line-height:1.2}
+.week{display:flex;gap:4px;margin-top:16px}.week span{width:38px;padding:4px 0;text-align:center;border-radius:6px;background:var(--bg);color:var(--sub);font-size:13px;line-height:1.35}.week .on{background:var(--blue);color:#fff;font-weight:600}
+.filters{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:12px}.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:0 14px;min-height:40px;font-size:15px}.seg button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+ul{list-style:none;margin:0;padding:0;background:var(--card);border-radius:14px;overflow:hidden}li+li{border-top:1px solid var(--line)}
+li a{display:grid;grid-template-columns:1.1fr 1.2fr 1.5fr 180px;gap:14px;align-items:center;padding:14px 20px;color:inherit;text-decoration:none}li a:hover{background:#f6f9fc}
+.s{color:var(--sub);font-size:14px}.r{text-align:right}.tag{color:var(--hot);font-weight:600;font-size:14px}.empty{padding:36px 20px;text-align:center;color:var(--sub)}
+#more{display:block;margin:16px auto 0}
+dialog{border:0;border-radius:14px;padding:0;width:min(540px,calc(100vw - 24px));max-height:90vh;color:var(--ink)}dialog::backdrop{background:#13233a80}form{padding:24px}form h2{margin:0 0 6px;font-size:22px}
+fieldset{border:0;padding:0;margin:20px 0 0}#form .f label.t{white-space:normal}legend,label.t{font-weight:600;display:block;margin-bottom:6px}.f{margin-top:20px}.f input,.time input{width:100%;border:1px solid #9aa9b8;border-radius:8px;padding:9px 12px;min-height:44px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.time{display:flex;gap:6px;align-items:center}.checks{display:flex;gap:8px 18px;flex-wrap:wrap}.checks label{min-height:32px}.hint{font-size:14px;color:var(--sub);margin:6px 0 0}.end{display:flex;gap:8px;justify-content:flex-end;margin-top:24px}#ferr{color:var(--hot);margin:16px 0 0}a{color:var(--blue)}
+@media(max-width:640px){main{padding:20px 14px 48px}h1{font-size:23px}.best{grid-template-columns:1fr}.best .stub{border-left:0;border-top:2px dashed var(--line)}.best h2{font-size:28px}li a{grid-template-columns:1fr auto;gap:2px 12px;padding:14px 16px}li a>:nth-child(2){grid-row:2}li a>:nth-child(3){grid-row:3;grid-column:1/-1}li a>:nth-child(4){grid-row:1/3;grid-column:2}.note{align-items:flex-start;flex-direction:column}}
+</style></head><body><main>
+<header><div><h1>일본 3박 4일 특가</h1><p class="sub" id="cond"></p><p class="sub" id="goal"></p></div><button class="btn" id="open">설정</button></header>
+<div class="note" id="demo" hidden><span><b>지금 보이는 건 예시 가격이에요.</b> API 키를 넣으면 실제 가격으로 바뀌어요.</span><button class="btn main" id="open2">키 넣기</button></div>
+<div class="note err" id="err" role="alert" hidden></div>
+<section id="best"></section>
+<div class="filters"><div class="seg" id="fsize" role="group" aria-label="도시 규모"></div><div class="seg" id="fview" role="group" aria-label="보기 방식"></div><div class="seg" id="fday" role="group" aria-label="일정"></div></div>
+<ul id="list"></ul><button class="btn" id="more" hidden>더 보기</button>
+<p class="sub" id="stat"></p><p class="sub" id="none"></p><button class="btn" id="scan">지금 조회</button>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><form id="form" novalidate><h2 id="dt">설정</h2>
+<div class="f"><label class="t" for="apiKey">SerpApi 키</label><input id="apiKey" type="password" autocomplete="off"><p class="hint"><a href="https://serpapi.com/users/sign_up" target="_blank" rel="noreferrer">serpapi.com</a>에서 무료로 가입하면 받을 수 있어요. 키는 이 컴퓨터에만 저장돼요.</p></div>
+<fieldset><legend>이 가격 이하면 알림 (원)</legend><p class="hint">왕복, 수하물 포함 총액</p><div class="two"><div class="f"><label class="t" for="targetFUK">후쿠오카</label><input id="targetFUK" type="number" step="10000"></div><div class="f"><label class="t" for="targetKIX">오사카</label><input id="targetKIX" type="number" step="10000"></div><div class="f"><label class="t" for="targetHND">도쿄 (김포-하네다)</label><input id="targetHND" type="number" step="10000"></div><div class="f"><label class="t" for="targetPrice">그 외 지역</label><input id="targetPrice" type="number" step="10000"></div></div></fieldset>
+<div class="two"><div class="f"><label class="t" for="discountPct">또는 비슷한 시기보다 싸면 알림 (%)</label><input id="discountPct" type="number"><p class="hint">같은 노선, 앞뒤 4주의 중간값과 비교. 0이면 끔</p></div>
+<div class="f"><label class="t" for="bagFee">위탁수하물 왕복 예상액 (원)</label><input id="bagFee" type="number" step="5000"><p class="hint">수하물이 따로인 항공권에 더해요.</p></div>
+<div class="f"><label class="t" for="dailySearches">하루 조회 횟수</label><input id="dailySearches" type="number"><p class="hint">무료 한도는 월 250회예요.</p></div></div>
+<fieldset><legend>일정</legend><div class="checks" id="days"></div></fieldset>
+<div class="two"><fieldset><legend>가는 날 출발 (시)</legend><div class="time"><input id="depFrom" type="number" aria-label="출발 시작"><span>~</span><input id="depTo" type="number" aria-label="출발 끝"></div></fieldset>
+<fieldset><legend>일본 도착 (시)</legend><div class="time"><input id="arrFrom" type="number" aria-label="도착 시작"><span>~</span><input id="arrTo" type="number" aria-label="도착 끝"></div></fieldset></div>
+<div class="f"><label class="t" for="ntfyTopic">휴대폰 알림 주소 (선택)</label><input id="ntfyTopic" autocomplete="off"><p class="hint">휴대폰에 ntfy 앱을 깔고, 남이 짐작하기 어려운 이름을 양쪽에 똑같이 적으세요. 이름을 아는 사람은 알림을 볼 수 있어요.</p></div>
+<p id="ferr" role="alert"></p><div class="end"><button type="button" class="btn" id="test">알림 시험</button><button type="button" class="btn" id="close">닫기</button><button class="btn main">저장</button></div></form></dialog>
+<script>
+const $=i=>document.getElementById(i),W='일월화수목금토',P={4:'목금토일',5:'금토일월',6:'토일월화'},won=n=>n.toLocaleString('ko-KR')+'원';
+const dw=d=>new Date(d+'T00:00:00Z').getUTCDay(),add=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10),md=d=>+d.slice(5,7)+'/'+ +d.slice(8);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let V,size='all',day=0,view='city',lim=30,timer;
+const link=x=>'https://www.google.com/travel/flights?hl=ko&curr=KRW&q='+encodeURIComponent(`Flights to ${x.to} from ${x.from} on ${x.out} through ${x.ret}`);
+const from=x=>x.from==='GMP'?'김포':'인천';
+const fl=x=>(x.flight?`${esc(x.flight.airline)} ${x.flight.dep} 출발${x.flight.back?`, 오는 편 ${x.flight.back}`:''}`:'공식 가격 확인 전')+(x.relaxed?' · 원하는 시간대 밖':'');
+const bag=x=>(x.flight?'항공사 공식가, ':'')+(x.flight?.bagIncluded?'수하물 포함':`수하물 예상 ${won(V.config.bagFee)} 포함`);
+const off=x=>x.pct>=5?`비슷한 시기보다 ${x.pct}% 저렴`:'';
+function seg(el,opts,cur,set){el.innerHTML=opts.map(([v,t])=>`<button aria-pressed="${v===cur}" data-v="${v}">${t}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b){set(b.dataset.v);lim=30;draw()}}}
+function draw(){const c=V.config;
+ $('cond').textContent=`${c.days.map(d=>P[d]).join(', ')} · ${c.depFrom}~${c.depTo}시 출발, ${c.arrFrom}~${c.arrTo}시 도착 · 직항`;
+ $('demo').hidden=!V.demo;$('goal').textContent=c.discountPct?'':`수하물 포함 ${won(c.targetPrice)} 이하면 알림`;$('err').hidden=!V.error;$('err').textContent=V.error;
+ seg($('fsize'),[['all','일본 전체'],['big','대도시'],['small','소도시']],size,v=>size=v);seg($('fday'),[[0,'모든 일정'],...c.days.map(d=>[d,P[d]])],day,v=>day=+v);
+ seg($('fview'),[['city','도시별 최저가'],['date','날짜별 전체']],view,v=>view=v);const seen=new Set(),A=V.list.filter(x=>(size==='all'||x.big===(size==='big'))&&(!day||dw(x.out)===day)),L=view==='city'?A.filter(x=>!seen.has(x.key)&&seen.add(x.key)):A,b=A.find(x=>x.flight)||A[0];
+ $('best').innerHTML=b?`<div class="best"><div><span class="s">${b.flight?'공식 가격을 확인한 최저가':'지금 가장 싼 일정 (공식 가격 확인 전)'}</span><h2>${from(b)} → ${esc(b.city)}</h2><div>${fl(b)}</div><div class="week">${[0,1,2,3].map(i=>{const d=add(b.out,i);return`<span class="on">${W[dw(d)]}<br>${md(d)}</span>`}).join('')}</div></div><div class="stub"><div><div class="price">${won(b.total)}</div><div class="s">왕복 총액, ${bag(b)}</div><div class="tag">${off(b)}</div></div><a class="btn main" style="text-align:center;text-decoration:none" target="_blank" rel="noreferrer" href="${link(b)}">구글 항공권에서 보기</a></div></div>`:'';
+ $('list').innerHTML=L.slice(0,lim).map(x=>`<li><a target="_blank" rel="noreferrer" href="${link(x)}"><span><b>${esc(x.city)}</b> <span class="s">${from(x)} 출발</span></span><span>${md(x.out)}(${W[dw(x.out)]}) ~ ${md(x.ret)}(${W[dw(x.ret)]})</span><span class="s">${fl(x)}<br>${bag(x)}</span><span class="r"><span class="price">${won(x.total)}</span><br><span class="tag">${off(x)}</span></span></a></li>`).join('')||`<li class="empty">${V.busy?'가격을 조회하고 있어요.':V.scanned?'조건에 맞는 항공권이 없어요. 다른 일정이나 도시를 골라 보세요.':'아직 조회한 가격이 없어요. 아래에서 지금 조회를 눌러 주세요.'}</li>`;
+ $('more').hidden=L.length<=lim;
+ $('stat').textContent=V.demo?'':`${V.total}개 노선 중 ${V.scanned}개 조회함${V.left!=null?` · 남은 조회 ${V.left}회`:''}${V.lastRun?' · 마지막 조회 '+new Date(V.lastRun).toLocaleString('ko-KR',{dateStyle:'short',timeStyle:'short'}):''}`;
+ $('none').textContent=V.none.length?`구글 항공권에서 3박 4일 직항을 찾지 못한 곳: ${V.none.join(', ')}`:'';$('scan').hidden=V.demo||!!window.STATIC;$('open').hidden=!!window.STATIC;$('scan').disabled=V.busy;$('scan').textContent=V.busy?'조회 중':'지금 조회';
+ clearTimeout(timer);timer=setTimeout(get,V.busy?3000:window.STATIC?18e5:60000)}
+async function api(u,b){const r=await fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{}),j=await r.json();if(!r.ok)throw Error(j.error);return j}
+async function get(){try{V=await api(window.STATIC?'data.json':'/api/view');draw()}catch{$('err').hidden=false;$('err').textContent=window.STATIC?'목록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.':'앱이 꺼져 있어요. 앱을 다시 실행해 주세요.';timer=setTimeout(get,10000)}}
+const N=['targetPrice','targetFUK','targetKIX','targetHND','discountPct','bagFee','dailySearches','depFrom','depTo','arrFrom','arrTo'];
+function open(){if(!V)return;const c=V.config;N.forEach(k=>$(k).value=c[k]);$('ntfyTopic').value=c.ntfyTopic;$('apiKey').value='';$('apiKey').placeholder=V.hasKey?'저장됨. 바꿀 때만 입력하세요':'';$('days').innerHTML=[4,5,6].map(d=>`<label><input type="checkbox" value="${d}" ${c.days.includes(d)?'checked':''}> ${P[d]}</label>`).join('');$('ferr').textContent='';$('dlg').showModal()}
+$('open').onclick=$('open2').onclick=open;$('close').onclick=()=>$('dlg').close();$('more').onclick=()=>{lim+=30;draw()};
+$('scan').onclick=async()=>{try{V=await api('/api/scan',{});draw()}catch(e){$('err').hidden=false;$('err').textContent=e.message}};
+$('test').onclick=async()=>{try{await api('/api/test-alert',{});$('ferr').textContent='시험 알림을 보냈어요. 휴대폰 주소는 저장한 뒤에 적용돼요.'}catch(e){$('ferr').textContent=e.message}};
+$('form').onsubmit=async e=>{e.preventDefault();const b={ntfyTopic:$('ntfyTopic').value,days:[...$('days').querySelectorAll(':checked')].map(x=>+x.value)};N.forEach(k=>b[k]=$(k).value===''?NaN:+$(k).value);if($('apiKey').value)b.apiKey=$('apiKey').value;const first=b.apiKey&&!V.hasKey;try{V=await api('/api/config',b);day=0;if(first)V=await api('/api/scan',{});$('dlg').close();draw()}catch(x){$('ferr').textContent=x.message}};
+get();
+</script></body></html>
