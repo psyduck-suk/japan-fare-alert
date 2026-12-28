@@ -75,3 +75,10 @@ test('할인율 0이면 금액 기준으로만 알린다', () => {
   const c = { ...C, discountPct:0 };
   assert.equal(judge(240000, 300000, 500000, 300000, c).deal, true); assert.equal(judge(240001, 300001, 900000, 300000, c).deal, false);
 });
+test('제외한 항공사는 검색과 결과에서 모두 뺀다', async () => {
+  const c = { ...C, excludeAirlines:['MM'] }, asked = [];
+  assert.equal(pickFlight({ best_flights:[fl('11:25', '13:10', { no:'MM 736' })] }, c, D), null);
+  assert.equal(pickFlight({ best_flights:[fl('11:25', '13:10', { no:'MM 736' }), fl('09:00', '11:00', { price:200000 })] }, c, D).fare, 200000);
+  await scan({ state:emptyState(), config:c, api:async p => { asked.push(p.exclude_airlines); return {}; }, notify:async () => {}, now:Date.parse('2027-01-02T00:00:00Z') });
+  assert.ok(asked.length && asked.every(x => x === 'MM'));
+});
