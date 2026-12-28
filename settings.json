@@ -1,0 +1,14 @@
+{
+  "targetPrice": 300000,
+  "targetFUK": 300000,
+  "targetKIX": 300000,
+  "targetHND": 300000,
+  "discountPct": 0,
+  "bagFee": 60000,
+  "days": [4, 5, 6],
+  "depFrom": 7,
+  "depTo": 13,
+  "arrFrom": 9,
+  "arrTo": 16,
+  "dailySearches": 6
+}
